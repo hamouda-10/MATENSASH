@@ -1,0 +1,1110 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>متنساش | Matensash Pro</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        /* ==================================================
+           1. CSS VARIABLES & PREMIUM THEME
+        ================================================== */
+        :root {
+            --font: 'Cairo', system-ui, -apple-system, sans-serif;
+            --transition-fast: 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            --transition-smooth: 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+            --radius-sm: 12px;
+            --radius-md: 20px;
+            --radius-lg: 32px;
+            --radius-full: 9999px;
+            
+            /* Dark Theme (Default Pro) */
+            --bg-color: #080b12;
+            --surface-color: rgba(20, 27, 45, 0.65);
+            --surface-border: rgba(255, 255, 255, 0.08);
+            --surface-hover: rgba(255, 255, 255, 0.04);
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --primary-gradient: linear-gradient(135deg, #6366f1, #a855f7, #ec4899);
+            --primary-color: #a855f7;
+            --danger-color: #fb7185;
+            --success-color: #34d399;
+            --warning-color: #fbbf24;
+            --info-color: #38bdf8;
+            --shadow-md: 0 10px 40px -10px rgba(0, 0, 0, 0.6);
+            --shadow-glow: 0 0 30px rgba(168, 85, 247, 0.4);
+            --glass-blur: blur(20px);
+        }
+
+        html[data-theme="light"] {
+            --bg-color: #f4f7fb;
+            --surface-color: rgba(255, 255, 255, 0.85);
+            --surface-border: rgba(0, 0, 0, 0.08);
+            --surface-hover: rgba(0, 0, 0, 0.02);
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --primary-gradient: linear-gradient(135deg, #3b82f6, #8b5cf6);
+            --primary-color: #6366f1;
+            --danger-color: #ef4444;
+            --success-color: #10b981;
+            --warning-color: #f59e0b;
+            --info-color: #0ea5e9;
+            --shadow-md: 0 10px 30px -5px rgba(0, 0, 0, 0.08);
+            --shadow-glow: 0 0 20px rgba(99, 102, 241, 0.3);
+        }
+
+        /* ==================================================
+           2. RESET & BASE
+        ================================================== */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: var(--font);
+            background-color: var(--bg-color);
+            background-image: 
+                radial-gradient(circle at 15% 50%, rgba(99, 102, 241, 0.12), transparent 40%),
+                radial-gradient(circle at 85% 10%, rgba(236, 72, 153, 0.12), transparent 40%);
+            background-attachment: fixed;
+            color: var(--text-main);
+            line-height: 1.6;
+            min-height: 100vh;
+            transition: background-color var(--transition-smooth), color var(--transition-smooth);
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+        button { cursor: pointer; border: none; background: none; font-family: inherit; color: inherit; outline: none; }
+        input, select { font-family: inherit; }
+        ul { list-style: none; }
+
+        /* ==================================================
+           3. ANIMATIONS
+        ================================================== */
+        @keyframes fadeInUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes slideInUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+        @keyframes popIn { 0% { opacity: 0; transform: scale(0.9); } 50% { transform: scale(1.05); } 100% { opacity: 1; transform: scale(1); } }
+        @keyframes pulseGlow { 0% { box-shadow: 0 0 0 0 rgba(168, 85, 247, 0.4); } 70% { box-shadow: 0 0 0 15px rgba(168, 85, 247, 0); } 100% { box-shadow: 0 0 0 0 rgba(168, 85, 247, 0); } }
+        
+        .animate-up { animation: fadeInUp 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards; opacity: 0; }
+        .stagger-1 { animation-delay: 0.1s; } .stagger-2 { animation-delay: 0.2s; } .stagger-3 { animation-delay: 0.3s; }
+        .view { display: none; } .view.active { display: block; animation: fadeInUp 0.4s forwards; }
+
+        /* ==================================================
+           4. LAYOUT & CARDS
+        ================================================== */
+        #app { max-width: 800px; margin: 0 auto; min-height: 100vh; display: flex; flex-direction: column; position: relative; }
+        .header {
+            padding: 1rem 1.5rem; background: var(--surface-color);
+            backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur);
+            border-bottom: 1px solid var(--surface-border);
+            display: flex; justify-content: space-between; align-items: center;
+            position: sticky; top: 0; z-index: 100;
+        }
+        .header h1 { 
+            font-size: 1.5rem; font-weight: 900; 
+            background: var(--primary-gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            display: flex; align-items: center; gap: 0.5rem;
+        }
+        .main-content { flex: 1; padding: 1.5rem 1rem 7rem 1rem; }
+        .card {
+            background: var(--surface-color); backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur);
+            border: 1px solid var(--surface-border); border-radius: var(--radius-md);
+            padding: 1.5rem; margin-bottom: 1.25rem; box-shadow: var(--shadow-md); transition: var(--transition-smooth);
+        }
+
+        /* ==================================================
+           5. UI COMPONENTS
+        ================================================== */
+        .btn {
+            display: inline-flex; align-items: center; justify-content: center; gap: 0.75rem;
+            padding: 0.9rem 1.5rem; border-radius: var(--radius-sm); font-weight: 700; font-size: 1.05rem;
+            transition: var(--transition-fast); position: relative; overflow: hidden; z-index: 1; width: 100%;
+        }
+        @media (min-width: 600px) { .btn { width: auto; } }
+        .btn-primary { background: var(--primary-gradient); color: white; box-shadow: var(--shadow-glow); }
+        .btn-primary::before {
+            content: ''; position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+            background: linear-gradient(rgba(255,255,255,0.2), transparent); z-index: -1; opacity: 0; transition: var(--transition-fast);
+        }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 15px 25px -5px rgba(168, 85, 247, 0.5); }
+        .btn-primary:hover::before { opacity: 1; }
+        .btn-outline { background: transparent; color: var(--text-main); border: 2px solid var(--surface-border); }
+        .btn-outline:hover { background: var(--surface-hover); border-color: var(--primary-color); }
+        .btn-danger { background: rgba(239, 68, 68, 0.1); color: var(--danger-color); border: 1px solid rgba(239, 68, 68, 0.3); }
+
+        .btn-icon {
+            width: 44px; height: 44px; border-radius: var(--radius-full);
+            background: rgba(128,128,128,0.1); border: 1px solid var(--surface-border);
+            display: flex; align-items: center; justify-content: center; color: var(--text-main); transition: var(--transition-fast);
+        }
+        .btn-icon:hover { background: var(--primary-color); color: white; transform: scale(1.05); border-color: transparent;}
+        .svg-icon { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+        .form-group { margin-bottom: 1.25rem; }
+        .form-label { display: block; font-weight: 700; margin-bottom: 0.5rem; color: var(--text-main); font-size: 0.95rem; }
+        .form-control {
+            width: 100%; padding: 0.9rem 1rem;
+            background: rgba(0, 0, 0, 0.2); border: 1px solid var(--surface-border);
+            border-radius: var(--radius-sm); color: var(--text-main); font-size: 1rem; transition: var(--transition-fast);
+        }
+        html[data-theme="light"] .form-control { background: rgba(255, 255, 255, 0.5); }
+        .form-control:focus { outline: none; border-color: var(--primary-color); box-shadow: 0 0 0 4px rgba(168, 85, 247, 0.15); }
+
+        .chips-container { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+        .chip {
+            padding: 0.6rem 1.2rem; background: var(--surface-hover);
+            border: 1px solid var(--surface-border); border-radius: var(--radius-full);
+            cursor: pointer; transition: var(--transition-fast); font-weight: 600; font-size: 0.9rem;
+            display: flex; align-items: center; gap: 0.5rem;
+        }
+        .chip:hover { background: rgba(128,128,128,0.2); transform: translateY(-1px); }
+        .chip.selected { background: var(--primary-gradient); color: white; border-color: transparent; box-shadow: 0 4px 15px rgba(168, 85, 247, 0.3); }
+
+        /* ==================================================
+           6. DASHBOARD & TABS
+        ================================================== */
+        .dashboard-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; }
+        .dashboard-header h2 { font-weight: 900; font-size: 1.6rem; }
+        
+        .tabs { display: flex; gap: 1rem; margin-bottom: 1.5rem; border-bottom: 2px solid var(--surface-border); }
+        .tab-btn { 
+            padding: 0.75rem 1rem; font-weight: 700; color: var(--text-muted); 
+            border-bottom: 3px solid transparent; margin-bottom: -2px; transition: var(--transition-fast);
+        }
+        .tab-btn.active { color: var(--primary-color); border-bottom-color: var(--primary-color); }
+        .tab-btn:hover:not(.active) { color: var(--text-main); }
+
+        .trip-card { cursor: pointer; border: 1px solid var(--surface-border); position: relative; overflow: hidden; }
+        .trip-card::before {
+            content: ''; position: absolute; top: 0; left: 0; width: 4px; height: 100%;
+            background: var(--primary-gradient); opacity: 0; transition: var(--transition-fast);
+        }
+        .trip-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-glow); border-color: var(--primary-color); }
+        .trip-card:hover::before { opacity: 1; }
+        .trip-card-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1rem; }
+        .trip-title { font-size: 1.4rem; font-weight: 800; margin-bottom: 0.25rem; }
+        .trip-meta { color: var(--text-muted); font-size: 0.9rem; display: flex; gap: 1rem; flex-wrap: wrap; font-weight: 600; align-items: center;}
+        
+        .trip-badge { padding: 0.2rem 0.6rem; border-radius: var(--radius-full); font-size: 0.8rem; font-weight: 800; }
+        .badge-active { background: rgba(52, 211, 153, 0.15); color: var(--success-color); border: 1px solid rgba(52, 211, 153, 0.3);}
+        .badge-archived { background: rgba(148, 163, 184, 0.15); color: var(--text-muted); border: 1px solid rgba(148, 163, 184, 0.3);}
+        .badge-countdown { background: rgba(56, 189, 248, 0.15); color: var(--info-color); border: 1px solid rgba(56, 189, 248, 0.3);}
+
+        .progress-container { margin-top: 1.25rem; }
+        .progress-bar-bg { height: 10px; background: rgba(128,128,128,0.2); border-radius: var(--radius-full); overflow: hidden; }
+        .progress-bar-fill { height: 100%; background: var(--primary-gradient); transition: width 0.8s cubic-bezier(0.16, 1, 0.3, 1); border-radius: var(--radius-full); position: relative;}
+        .progress-bar-fill::after {
+            content: ''; position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent); animation: shimmer 2s infinite;
+        }
+        @keyframes shimmer { 0% { transform: translateX(-100%); } 100% { transform: translateX(100%); } }
+        .progress-text { display: flex; justify-content: space-between; font-size: 0.9rem; font-weight: 700; margin-top: 0.6rem; color: var(--text-muted); }
+
+        /* ==================================================
+           7. CHECKLIST & CATEGORIES
+        ================================================== */
+        .checklist-header { position: sticky; top: 75px; background: var(--bg-color); padding: 1rem 0; z-index: 90; transition: var(--transition-smooth); }
+        .filters { display: flex; gap: 0.6rem; overflow-x: auto; padding-bottom: 0.5rem; scrollbar-width: none; }
+        .filters::-webkit-scrollbar { display: none; }
+        
+        .category-card { 
+            margin-bottom: 1rem; background: var(--surface-color); backdrop-filter: var(--glass-blur);
+            border-radius: var(--radius-md); border: 1px solid var(--surface-border); overflow: hidden;
+            transition: var(--transition-smooth);
+        }
+        .category-header { 
+            padding: 1.2rem; display: flex; justify-content: space-between; align-items: center; 
+            cursor: pointer; font-weight: 700; font-size: 1.1rem;
+        }
+        .category-header:hover { background: var(--surface-hover); }
+        .category-title { display: flex; align-items: center; gap: 0.75rem; }
+        .category-count { font-size: 0.85rem; color: var(--primary-color); background: rgba(168,85,247,0.1); padding: 0.25rem 0.75rem; border-radius: var(--radius-full); font-weight: 800;}
+        .category-content { padding: 0 1.2rem 1.2rem; display: none; }
+        .category-card.expanded .category-content { display: block; border-top: 1px solid var(--surface-border); padding-top: 1rem; animation: fadeInUp 0.3s; }
+        .category-card.expanded .toggle-icon { transform: rotate(180deg); }
+        .toggle-icon { transition: transform 0.3s; width: 24px; height: 24px; display: flex; align-items: center; justify-content: center; background: rgba(128,128,128,0.1); border-radius: 50%;}
+
+        .item-row {
+            display: flex; align-items: center; padding: 1rem 0; border-bottom: 1px solid var(--surface-border); gap: 1rem; transition: var(--transition-fast);
+        }
+        .item-row:hover { background: var(--surface-hover); border-radius: var(--radius-sm); padding-left: 0.5rem; padding-right: 0.5rem;}
+        .item-row:last-child { border-bottom: none; }
+        
+        .checkbox-wrapper { position: relative; width: 28px; height: 28px; }
+        .item-checkbox { opacity: 0; position: absolute; width: 100%; height: 100%; cursor: pointer; z-index: 2; }
+        .checkbox-custom {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: 2px solid var(--surface-border); border-radius: 8px;
+            background: rgba(0,0,0,0.2); transition: var(--transition-fast); display: flex; align-items: center; justify-content: center; pointer-events: none;
+        }
+        .item-checkbox:checked + .checkbox-custom { background: var(--primary-gradient); border-color: transparent; box-shadow: 0 4px 10px rgba(168,85,247,0.3); animation: popIn 0.3s; }
+        .item-checkbox:checked + .checkbox-custom::after {
+            content: ''; width: 6px; height: 12px; border: solid white; border-width: 0 2.5px 2.5px 0; transform: rotate(45deg); margin-bottom: 2px;
+        }
+        
+        .item-details { flex: 1; display: flex; flex-direction: column; cursor: pointer; }
+        .item-name { font-weight: 700; font-size: 1.05rem; transition: var(--transition-fast); }
+        .item-row.packed .item-name { text-decoration: line-through; color: var(--text-muted); opacity: 0.6; }
+        .item-meta { font-size: 0.85rem; color: var(--text-muted); display: flex; gap: 0.75rem; align-items: center; margin-top: 0.3rem; font-weight: 600;}
+        
+        .priority-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; box-shadow: 0 0 5px currentColor; }
+        .priority-essential { color: var(--danger-color); background: var(--danger-color); }
+        .priority-recommended { color: var(--warning-color); background: var(--warning-color); }
+        .priority-optional { color: var(--success-color); background: var(--success-color); }
+
+        /* ==================================================
+           8. ACTION SHEETS & MODALS (PRO FEATURES)
+        ================================================== */
+        .fab {
+            position: fixed; bottom: 2rem; right: 2rem; width: 64px; height: 64px;
+            border-radius: var(--radius-full); background: var(--primary-gradient); color: white;
+            display: flex; align-items: center; justify-content: center; font-size: 2rem;
+            box-shadow: var(--shadow-glow); z-index: 99; transition: var(--transition-smooth); animation: pulseGlow 2s infinite;
+        }
+        html[dir="rtl"] .fab { right: auto; left: 2rem; }
+        .fab:hover { transform: scale(1.1) rotate(90deg); animation: none; box-shadow: 0 15px 30px rgba(168,85,247,0.6); }
+
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.8); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+            display: none; justify-content: center; align-items: center; z-index: 1000;
+        }
+        .modal-overlay.active { display: flex; animation: fadeInUp 0.3s; }
+        .modal-content {
+            background: var(--surface-color); padding: 2rem; border-radius: var(--radius-lg); border: 1px solid var(--surface-border);
+            width: 90%; max-width: 420px; box-shadow: var(--shadow-md); position: relative; overflow: hidden;
+        }
+        .modal-content::before { content:''; position:absolute; top:0; left:0; right:0; height:4px; background: var(--primary-gradient); }
+
+        /* Bottom Action Sheet (For Trip Controls) */
+        .action-sheet-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.6); backdrop-filter: blur(4px);
+            display: none; align-items: flex-end; z-index: 1000; transition: opacity 0.3s; opacity: 0;
+        }
+        .action-sheet-overlay.active { display: flex; opacity: 1; }
+        .action-sheet {
+            background: var(--surface-color); width: 100%; max-width: 800px; margin: 0 auto;
+            border-radius: 24px 24px 0 0; padding: 2rem 1.5rem; border-top: 1px solid var(--surface-border);
+            transform: translateY(100%); transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .action-sheet-overlay.active .action-sheet { transform: translateY(0); }
+        .action-btn {
+            display: flex; align-items: center; gap: 1rem; width: 100%; padding: 1.2rem;
+            background: rgba(128,128,128,0.05); border-radius: var(--radius-sm); margin-bottom: 0.75rem;
+            font-size: 1.1rem; font-weight: 700; transition: var(--transition-fast); border: 1px solid var(--surface-border);
+        }
+        .action-btn:hover { background: var(--surface-hover); border-color: var(--primary-color); }
+        .action-btn.danger { color: var(--danger-color); }
+        .action-btn.danger:hover { background: rgba(239, 68, 68, 0.1); border-color: var(--danger-color); }
+
+        .empty-state { text-align: center; padding: 4rem 1rem; color: var(--text-muted); }
+        .empty-icon { font-size: 4rem; margin-bottom: 1rem; filter: drop-shadow(0 10px 10px rgba(0,0,0,0.2)); }
+
+    </style>
+</head>
+<body>
+
+    <div id="app">
+        <!-- HEADER -->
+        <header class="header">
+            <h1 id="app-title">
+                <svg class="svg-icon" style="stroke:var(--primary-color);" viewBox="0 0 24 24"><path d="M20 7h-3V4c0-1.1-.9-2-2-2H9c-1.1 0-2 .9-2 2v3H4c-1.1 0-2 .9-2 2v11c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V9c0-1.1-.9-2-2-2zM9 4h6v3H9V4z"></path></svg>
+                متنساش
+            </h1>
+            <button class="btn-icon" onclick="app.navigate('view-settings')" aria-label="Settings">
+                <svg class="svg-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+            </button>
+        </header>
+
+        <main class="main-content">
+            
+            <!-- VIEW: DASHBOARD -->
+            <div id="view-dashboard" class="view active">
+                <div class="dashboard-header animate-up stagger-1">
+                    <h2>رحلاتي</h2>
+                    <button class="btn btn-primary" onclick="app.navigate('view-form')" style="width: auto; padding: 0.6rem 1.2rem;">
+                        <span>رحلة جديدة</span>
+                        <svg class="svg-icon" style="width:18px;height:18px" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                    </button>
+                </div>
+                
+                <div class="tabs animate-up stagger-1">
+                    <button class="tab-btn active" id="tab-active" onclick="app.switchTab('active')">الرحلات الحالية</button>
+                    <button class="tab-btn" id="tab-archived" onclick="app.switchTab('archived')">الأرشيف</button>
+                </div>
+
+                <div id="trips-container" class="animate-up stagger-2">
+                    <!-- Trips injected here -->
+                </div>
+            </div>
+
+            <!-- VIEW: TRIP FORM -->
+            <div id="view-form" class="view">
+                <div class="dashboard-header">
+                    <button class="btn-icon" onclick="app.navigate('view-dashboard')">
+                        <svg class="svg-icon" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"></polyline></svg>
+                    </button>
+                    <h2 style="text-align: center; flex:1;">تخطيط رحلة جديدة</h2>
+                    <div style="width:44px"></div>
+                </div>
+
+                <form id="trip-form" onsubmit="app.handleFormSubmit(event)" class="animate-up stagger-1">
+                    <div class="card">
+                        <div class="form-group">
+                            <label class="form-label">الوجهة (البلد / المدينة)</label>
+                            <input type="text" id="f-dest" class="form-control" required placeholder="إلى أين تسافر؟ (مثال: بالي، دبي)">
+                        </div>
+                        <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+                            <div class="form-group" style="flex: 1; min-width: 140px;">
+                                <label class="form-label">تاريخ السفر</label>
+                                <input type="date" id="f-date" class="form-control" required>
+                            </div>
+                            <div class="form-group" style="flex: 1; min-width: 100px;">
+                                <label class="form-label">المدة (أيام)</label>
+                                <input type="number" id="f-days" class="form-control" required min="1" value="5">
+                            </div>
+                            <div class="form-group" style="flex: 1; min-width: 100px;">
+                                <label class="form-label">عدد الأفراد</label>
+                                <input type="number" id="f-people" class="form-control" required min="1" value="1">
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">نوع الرحلة (اختر ما يناسبك)</label>
+                            <div class="chips-container" id="f-types"></div>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">الطقس المتوقع</label>
+                            <div class="chips-container" id="f-weather"></div>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">الأنشطة المخططة</label>
+                            <div class="chips-container" id="f-activities"></div>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">أسلوب التحضير</label>
+                            <select id="f-style" class="form-control">
+                                <option value="balanced">متوازن (الأساسي والضروري)</option>
+                                <option value="minimal">خفيف (الحد الأدنى - Backpacking)</option>
+                                <option value="extra">مستعد لكل الظروف (بزيادة وأمان)</option>
+                            </select>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary" style="margin-top: 1rem;">إنشاء قائمة ذكية ✨</button>
+                </form>
+            </div>
+
+            <!-- VIEW: CHECKLIST -->
+            <div id="view-checklist" class="view">
+                <div class="dashboard-header">
+                    <button class="btn-icon" onclick="app.navigate('view-dashboard')">
+                        <svg class="svg-icon" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"></polyline></svg>
+                    </button>
+                    <div style="display:flex; gap: 0.75rem;">
+                        <button class="btn-icon" onclick="app.openTripActions()" title="خيارات الرحلة">
+                            <svg class="svg-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1"></circle><circle cx="12" cy="5" r="1"></circle><circle cx="12" cy="19" r="1"></circle></svg>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="card animate-up stagger-1" id="checklist-summary" style="margin-bottom: 0;">
+                    <h2 id="cl-title" class="trip-title" style="margin-bottom: 0.5rem; font-size:1.6rem;"></h2>
+                    <div class="trip-meta" id="cl-meta" style="margin-bottom: 1rem;"></div>
+                    <div class="progress-container">
+                        <div class="progress-text">
+                            <span id="cl-progress-text">0 / 0</span>
+                            <span id="cl-progress-pct" style="color:var(--primary-color)">0%</span>
+                        </div>
+                        <div class="progress-bar-bg">
+                            <div class="progress-bar-fill" id="cl-progress-bar" style="width: 0%"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="checklist-header animate-up stagger-2">
+                    <input type="text" id="cl-search" class="form-control" placeholder="🔍 ابحث في القائمة..." oninput="app.filterList()" style="margin-bottom: 0.75rem; border-radius:var(--radius-full);">
+                    <div class="filters" id="cl-filters">
+                        <button class="chip selected" onclick="app.setFilter('all')" data-filter="all">الكل</button>
+                        <button class="chip" onclick="app.setFilter('packed')" data-filter="packed">مكتمل</button>
+                        <button class="chip" onclick="app.setFilter('pending')" data-filter="pending">متبقي</button>
+                        <button class="chip" onclick="app.setFilter('essential')" data-filter="essential">🔴 أساسي</button>
+                    </div>
+                </div>
+
+                <div id="checklist-container" class="animate-up stagger-3" style="margin-top:1rem;">
+                    <!-- Items -->
+                </div>
+
+                <button class="fab" onclick="app.showAddItemModal()">
+                    <svg class="svg-icon" viewBox="0 0 24 24" style="stroke:white;"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                </button>
+            </div>
+
+            <!-- VIEW: SETTINGS -->
+            <div id="view-settings" class="view">
+                <div class="dashboard-header">
+                    <button class="btn-icon" onclick="app.navigate('view-dashboard')">
+                        <svg class="svg-icon" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"></polyline></svg>
+                    </button>
+                    <h2 style="flex:1; text-align:center;">الإعدادات</h2>
+                    <div style="width:44px"></div>
+                </div>
+                
+                <div class="card animate-up stagger-1">
+                    <div class="form-group">
+                        <label class="form-label">المظهر (Theme)</label>
+                        <select class="form-control" id="setting-theme" onchange="app.changeTheme(this.value)">
+                            <option value="dark">داكن احترافي (Pro Dark)</option>
+                            <option value="light">فاتح أنيق (Clean Light)</option>
+                        </select>
+                    </div>
+                    <hr style="border:0; border-top:1px solid var(--surface-border); margin: 2rem 0;">
+                    <button class="btn btn-danger" onclick="app.clearAllData()">
+                        <svg class="svg-icon" style="width:18px;height:18px;" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+                        <span>مسح جميع بيانات التطبيق</span>
+                    </button>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <!-- Modals & Action Sheets -->
+    <!-- Add Item Modal -->
+    <div class="modal-overlay" id="modal-add">
+        <div class="modal-content">
+            <h3 style="margin-bottom: 1.5rem; font-weight:900; font-size:1.4rem;">إضافة عنصر للقائمة</h3>
+            <div class="form-group">
+                <label class="form-label">اسم العنصر</label>
+                <input type="text" id="custom-item-name" class="form-control" placeholder="مثال: كاميرا، دواء، هدية">
+            </div>
+            <div class="form-group">
+                <label class="form-label">التصنيف</label>
+                <select id="custom-item-cat" class="form-control"></select>
+            </div>
+            <div class="form-group">
+                <label class="form-label">الكمية</label>
+                <input type="number" id="custom-item-qty" class="form-control" value="1" min="1">
+            </div>
+            <div style="display: flex; gap: 1rem; margin-top: 2rem;">
+                <button class="btn btn-primary" onclick="app.addCustomItem()" style="flex:2;">حفظ العنصر</button>
+                <button class="btn btn-outline" onclick="document.getElementById('modal-add').classList.remove('active')" style="flex:1;">إلغاء</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Trip Actions Bottom Sheet -->
+    <div class="action-sheet-overlay" id="sheet-trip-actions" onclick="if(event.target === this) this.classList.remove('active')">
+        <div class="action-sheet">
+            <h3 style="margin-bottom:1.5rem; font-weight:800; text-align:center;">إدارة الرحلة</h3>
+            
+            <button class="action-btn" onclick="app.shareList()">
+                <svg class="svg-icon" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line></svg>
+                مشاركة القائمة
+            </button>
+            
+            <button class="action-btn" onclick="app.duplicateTrip()">
+                <svg class="svg-icon" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                تكرار كقالب (نسخة جديدة)
+            </button>
+            
+            <button class="action-btn" onclick="app.resetTrip()">
+                <svg class="svg-icon" viewBox="0 0 24 24"><polyline points="1 4 1 10 7 10"></polyline><polyline points="23 20 23 14 17 14"></polyline><path d="M20.49 9A9 9 0 0 0 5.64 5.64L1 10m22 4l-4.64 4.36A9 9 0 0 1 3.51 15"></path></svg>
+                إعادة ضبط (إفراغ الشنطة)
+            </button>
+            
+            <button class="action-btn" id="btn-toggle-archive" onclick="app.toggleArchive()">
+                <svg class="svg-icon" viewBox="0 0 24 24"><polyline points="21 8 21 21 3 21 3 8"></polyline><rect x="1" y="3" width="22" height="5"></rect><line x1="10" y1="12" x2="14" y2="12"></line></svg>
+                أرشفة الرحلة
+            </button>
+            
+            <hr style="border:0; border-top:1px solid var(--surface-border); margin:1.5rem 0;">
+            
+            <button class="action-btn danger" onclick="app.deleteCurrentTrip()">
+                <svg class="svg-icon" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+                حذف الرحلة نهائياً
+            </button>
+        </div>
+    </div>
+
+    <script>
+        /* ==================================================
+           CONFIG & EXTENDED DATABASE
+        ================================================== */
+        const configOptions = {
+            types: [
+                { id: 'vacation', icon: '✈️', label: 'إجازة وسياحة' },
+                { id: 'business', icon: '💼', label: 'عمل ومؤتمرات' },
+                { id: 'family', icon: '👨‍👩‍👧', label: 'عائلية' },
+                { id: 'honeymoon', icon: '❤️', label: 'شهر عسل' },
+                { id: 'backpacking', icon: '🎒', label: 'حقيبة ظهر / تخييم' },
+                { id: 'study', icon: '🎓', label: 'دراسة / تبادل طلابي' },
+                { id: 'medical', icon: '🏥', label: 'علاج طبي' },
+                { id: 'roadtrip', icon: '🚗', label: 'رحلة برية' },
+                { id: 'religious', icon: '🕌', label: 'دينية (حج/عمرة)' }
+            ],
+            weather: [
+                { id: 'hot', icon: '☀️', label: 'حار مشمس' },
+                { id: 'mild', icon: '🌤️', label: 'معتدل / ربيعي' },
+                { id: 'cold', icon: '❄️', label: 'بارد / شتوي' },
+                { id: 'rain', icon: '🌧️', label: 'ممطر' },
+                { id: 'snow', icon: '🌨️', label: 'ثلوج' }
+            ],
+            activities: [
+                { id: 'walking', icon: '🚶‍♂️', label: 'مشي واستكشاف مدن' },
+                { id: 'swimming', icon: '🏊‍♂️', label: 'سباحة وشواطئ' },
+                { id: 'hiking', icon: '🥾', label: 'هايكنج وتسلق' },
+                { id: 'safari', icon: '🚙', label: 'سفاري وصحراء' },
+                { id: 'skiing', icon: '⛷️', label: 'تزلج على الجليد' },
+                { id: 'diving', icon: '🤿', label: 'غوص' },
+                { id: 'gym', icon: '🏋️', label: 'رياضة وجيم' },
+                { id: 'nightlife', icon: '🌙', label: 'سهرات وحفلات' },
+                { id: 'shopping', icon: '🛍️', label: 'تسوق بكثرة' },
+                { id: 'formal', icon: '👔', label: 'عشاء ومناسبات رسمية' },
+                { id: 'photography', icon: '📸', label: 'تصوير احترافي' }
+            ],
+            categories: [
+                { id: 'documents', label: '📄 الأوراق والمستندات' },
+                { id: 'money', label: '💳 المال والبطاقات' },
+                { id: 'electronics', label: '🔌 الإلكترونيات' },
+                { id: 'clothes', label: '👕 الملابس' },
+                { id: 'shoes', label: '👟 الأحذية' },
+                { id: 'toiletries', label: '🧴 العناية والنظافة' },
+                { id: 'health', label: '💊 الصحة والأدوية' },
+                { id: 'essentials', label: '🎒 أساسيات السفر' },
+                { id: 'activities', label: '🏕️ معدات الأنشطة' },
+                { id: 'family', label: '🍼 مستلزمات عائلية' },
+                { id: 'personal', label: '✨ أغراض شخصية' }
+            ]
+        };
+
+        // Massive Intelligent Item Database
+        const itemDB = [
+            // Documents & Money
+            { id:'passport', cat:'documents', priority:'essential', name:'جواز السفر وتأشيرة الدخول', cond: () => true, qty: c => c.travelers },
+            { id:'id_card', cat:'documents', priority:'essential', name:'البطاقة الشخصية', cond: () => true, qty: c => c.travelers },
+            { id:'tickets', cat:'documents', priority:'essential', name:'تذاكر الطيران/القطار', cond: () => true, qty: () => 1 },
+            { id:'hotel_res', cat:'documents', priority:'essential', name:'حجوزات الفندق', cond: () => true, qty: () => 1 },
+            { id:'insurance', cat:'documents', priority:'recommended', name:'تأمين السفر', cond: () => true, qty: () => 1 },
+            { id:'driving_license', cat:'documents', priority:'essential', name:'رخصة قيادة (محلية/دولية)', cond: c => c.types.includes('roadtrip'), qty: () => 1 },
+            { id:'student_id', cat:'documents', priority:'essential', name:'كارنيه الجامعة / إثبات قيد', cond: c => c.types.includes('study'), qty: () => 1 },
+            { id:'medical_records', cat:'documents', priority:'essential', name:'تقارير طبية وتحاليل', cond: c => c.types.includes('medical'), qty: () => 1 },
+            { id:'cash', cat:'money', priority:'essential', name:'نقود ورقية (عملة محلية ودولار)', cond: () => true, qty: () => 1 },
+            { id:'credit_card', cat:'money', priority:'essential', name:'بطاقات الائتمان / Debit', cond: () => true, qty: () => 1 },
+            { id:'hidden_wallet', cat:'money', priority:'optional', name:'محفظة مخفية للأمان', cond: c => c.types.includes('backpacking'), qty: () => 1 },
+
+            // Electronics
+            { id:'phone', cat:'electronics', priority:'essential', name:'الهاتف المحمول', cond: () => true, qty: c => c.travelers },
+            { id:'charger', cat:'electronics', priority:'essential', name:'شاحن الهاتف', cond: () => true, qty: c => c.travelers },
+            { id:'powerbank', cat:'electronics', priority:'recommended', name:'باور بانك (شاحن متنقل)', cond: () => true, qty: () => 1 },
+            { id:'adapter', cat:'electronics', priority:'recommended', name:'محول كهرباء دولي (Universal)', cond: () => true, qty: () => 1 },
+            { id:'laptop', cat:'electronics', priority:'essential', name:'لابتوب والشاحن', cond: c => c.types.includes('business') || c.types.includes('study'), qty: () => 1 },
+            { id:'headphones', cat:'electronics', priority:'recommended', name:'سماعات عازلة للضوضاء', cond: () => true, qty: () => 1 },
+            { id:'camera', cat:'electronics', priority:'recommended', name:'كاميرا، عدسات، وبطاريات', cond: c => c.activities.includes('photography'), qty: () => 1 },
+            { id:'memory_cards', cat:'electronics', priority:'essential', name:'كروت ميموري إضافية', cond: c => c.activities.includes('photography'), qty: () => 2 },
+            { id:'tripod', cat:'electronics', priority:'optional', name:'حامل كاميرا (Tripod)', cond: c => c.activities.includes('photography'), qty: () => 1 },
+            { id:'tablet', cat:'electronics', priority:'optional', name:'تابلت / آيباد', cond: c => c.duration > 3, qty: () => 1 },
+            
+            // Clothes
+            { id:'underwear', cat:'clothes', priority:'essential', name:'ملابس داخلية', cond: () => true, qty: c => Math.min(c.duration + 2, 14) * c.travelers },
+            { id:'socks', cat:'clothes', priority:'essential', name:'جوارب (شرابات)', cond: c => !c.weather.includes('hot'), qty: c => Math.min(c.duration + 2, 14) * c.travelers },
+            { id:'tshirts', cat:'clothes', priority:'essential', name:'تيشيرتات صيفية/عادية', cond: c => !c.weather.includes('snow'), qty: c => Math.min(c.duration, 10) * c.travelers },
+            { id:'thermal', cat:'clothes', priority:'essential', name:'ملابس حرارية (دفاية داخلية)', cond: c => c.weather.includes('snow') || c.activities.includes('skiing'), qty: c => c.travelers * 2 },
+            { id:'pants', cat:'clothes', priority:'essential', name:'بناطيل جينز/كاجوال', cond: () => true, qty: c => Math.max(2, Math.floor(c.duration/2)) * c.travelers },
+            { id:'shorts', cat:'clothes', priority:'recommended', name:'شورتات', cond: c => c.weather.includes('hot') || c.weather.includes('mild'), qty: c => Math.floor(c.duration/2) * c.travelers },
+            { id:'jacket_light', cat:'clothes', priority:'recommended', name:'جاكيت خفيف / سويتر', cond: c => c.weather.includes('mild') || c.weather.includes('cold'), qty: c => c.travelers },
+            { id:'jacket_heavy', cat:'clothes', priority:'essential', name:'جاكيت ثقيل (واتر بروف)', cond: c => c.weather.includes('cold') || c.weather.includes('snow'), qty: c => c.travelers },
+            { id:'swimwear', cat:'clothes', priority:'essential', name:'ملابس سباحة', cond: c => c.activities.includes('swimming') || c.types.includes('vacation'), qty: c => c.travelers },
+            { id:'formal_suit', cat:'clothes', priority:'essential', name:'بدلة / ملابس رسمية جداً', cond: c => c.types.includes('business') || c.activities.includes('formal'), qty: c => 1 },
+            { id:'party_wear', cat:'clothes', priority:'recommended', name:'ملابس سهرات/خروج أنيقة', cond: c => c.activities.includes('nightlife') || c.types.includes('honeymoon'), qty: c => 2 * c.travelers },
+            { id:'gym_wear', cat:'clothes', priority:'essential', name:'ملابس رياضية (جيم)', cond: c => c.activities.includes('gym'), qty: c => 2 * c.travelers },
+            { id:'sleepwear', cat:'clothes', priority:'essential', name:'ملابس نوم (بيجامات)', cond: () => true, qty: c => Math.max(1, Math.floor(c.duration/3)) * c.travelers },
+
+            // Shoes
+            { id:'comf_shoes', cat:'shoes', priority:'essential', name:'حذاء رياضي مريح للمشي', cond: () => true, qty: c => c.travelers },
+            { id:'sandals', cat:'shoes', priority:'recommended', name:'صندل / شبشب مريح', cond: c => c.weather.includes('hot') || c.activities.includes('swimming'), qty: c => c.travelers },
+            { id:'formal_shoes', cat:'shoes', priority:'essential', name:'حذاء كلاسيك/رسمي', cond: c => c.types.includes('business') || c.activities.includes('formal'), qty: c => c.travelers },
+            { id:'hiking_boots', cat:'shoes', priority:'essential', name:'حذاء مخصص للهايكنج', cond: c => c.activities.includes('hiking') || c.activities.includes('safari'), qty: c => c.travelers },
+            { id:'snow_boots', cat:'shoes', priority:'essential', name:'حذاء ثلجي مقاوم للماء', cond: c => c.weather.includes('snow') || c.activities.includes('skiing'), qty: c => c.travelers },
+
+            // Toiletries & Health
+            { id:'toothbrush', cat:'toiletries', priority:'essential', name:'فرشاة ومعجون أسنان', cond: () => true, qty: c => c.travelers },
+            { id:'deodorant', cat:'toiletries', priority:'essential', name:'مزيل عرق / عطر', cond: () => true, qty: c => c.travelers },
+            { id:'shampoo', cat:'toiletries', priority:'optional', name:'شامبو وشاور جل (حجم سفر)', cond: () => true, qty: () => 1 },
+            { id:'skincare', cat:'toiletries', priority:'recommended', name:'روتين العناية بالبشرة', cond: () => true, qty: () => 1 },
+            { id:'sunscreen', cat:'toiletries', priority:'essential', name:'واقي شمس (Sunblock)', cond: c => !c.weather.includes('snow') && !c.weather.includes('rain'), qty: () => 1 },
+            { id:'meds', cat:'health', priority:'essential', name:'أدوية شخصية ووصفات طبية', cond: () => true, qty: () => 1 },
+            { id:'painkillers', cat:'health', priority:'recommended', name:'مسكنات وخافض حرارة', cond: () => true, qty: () => 1 },
+            { id:'stomach_meds', cat:'health', priority:'recommended', name:'أدوية للمعدة والمغص', cond: () => true, qty: () => 1 },
+            { id:'firstaid', cat:'health', priority:'recommended', name:'حقيبة إسعافات أولية مصغرة', cond: c => c.types.includes('backpacking') || c.activities.includes('hiking'), qty: () => 1 },
+
+            // Essentials & Weather/Activities
+            { id:'sunglasses', cat:'essentials', priority:'recommended', name:'نظارة شمسية', cond: c => !c.weather.includes('rain'), qty: c => c.travelers },
+            { id:'umbrella', cat:'essentials', priority:'essential', name:'مظلة (شمسية)', cond: c => c.weather.includes('rain'), qty: () => 1 },
+            { id:'travel_pillow', cat:'essentials', priority:'recommended', name:'مخدة السفر للرقبة', cond: () => true, qty: c => c.travelers },
+            { id:'water_bottle', cat:'essentials', priority:'recommended', name:'زجاجة مياه قابلة لإعادة الاستخدام', cond: c => c.types.includes('backpacking') || c.activities.includes('walking'), qty: c => c.travelers },
+            { id:'extra_bag', cat:'essentials', priority:'recommended', name:'شنطة إضافية قابلة للطي (للهدايا)', cond: c => c.activities.includes('shopping'), qty: () => 1 },
+            
+            { id:'towel', cat:'activities', priority:'recommended', name:'فوطة بحر مايكروفايبر', cond: c => c.activities.includes('swimming') || c.activities.includes('diving'), qty: c => c.travelers },
+            { id:'diving_mask', cat:'activities', priority:'recommended', name:'نظارة غوص (Snorkel)', cond: c => c.activities.includes('diving'), qty: c => c.travelers },
+            { id:'ski_goggles', cat:'activities', priority:'essential', name:'نظارة تزلج وقفازات حرارية', cond: c => c.activities.includes('skiing'), qty: c => c.travelers },
+            
+            { id:'prayer_mat', cat:'personal', priority:'essential', name:'سجادة صلاة', cond: c => c.types.includes('religious'), qty: c => c.travelers },
+            { id:'ihram', cat:'personal', priority:'essential', name:'ملابس الإحرام', cond: c => c.types.includes('religious'), qty: c => c.travelers },
+
+            // Family specifics
+            { id:'baby_wipes', cat:'family', priority:'essential', name:'مناديل مبللة للأطفال', cond: c => c.types.includes('family'), qty: () => 2 },
+            { id:'baby_food', cat:'family', priority:'essential', name:'طعام أطفال / حليب', cond: c => c.types.includes('family'), qty: () => 1 },
+            { id:'toys', cat:'family', priority:'recommended', name:'ألعاب تسلية للطريق', cond: c => c.types.includes('family'), qty: () => 1 }
+        ];
+
+        /* ==================================================
+           APP CORE LOGIC (STATE & ENGINE)
+        ================================================== */
+        const app = {
+            state: {
+                trips: [],
+                currentTripId: null,
+                settings: { theme: 'dark' },
+                activeFilter: 'all',
+                searchQuery: '',
+                activeTab: 'active' // 'active' or 'archived'
+            },
+
+            init() {
+                this.loadState();
+                this.applySettings();
+                
+                // Set today's date as min for the form
+                const today = new Date().toISOString().split('T')[0];
+                document.getElementById('f-date').min = today;
+                document.getElementById('f-date').value = today;
+
+                this.renderDashboard();
+                
+                // Categories Toggle Listener
+                document.getElementById('checklist-container').addEventListener('click', (e) => {
+                    const header = e.target.closest('.category-header');
+                    if (header) header.parentElement.classList.toggle('expanded');
+                });
+            },
+
+            loadState() {
+                const saved = localStorage.getItem('matensash_pro_data');
+                if (saved) {
+                    this.state = JSON.parse(saved);
+                    if(!this.state.settings) this.state.settings = { theme: 'dark' };
+                    if(!this.state.activeTab) this.state.activeTab = 'active';
+                }
+            },
+            saveState() { localStorage.setItem('matensash_pro_data', JSON.stringify(this.state)); },
+
+            applySettings() {
+                document.documentElement.setAttribute('data-theme', this.state.settings.theme);
+                document.getElementById('setting-theme').value = this.state.settings.theme;
+            },
+            changeTheme(t) { this.state.settings.theme = t; this.saveState(); this.applySettings(); },
+
+            navigate(viewId) {
+                document.querySelectorAll('.view').forEach(v => {
+                    v.classList.remove('active');
+                    v.style.animation = 'none'; v.offsetHeight; v.style.animation = null; // reset animation
+                });
+                document.getElementById(viewId).classList.add('active');
+                
+                if(viewId === 'view-dashboard') this.renderDashboard();
+                if(viewId === 'view-form') this.renderFormChips();
+            },
+
+            /* FORM LOGIC */
+            renderFormChips() {
+                const render = (arr, containerId, type) => {
+                    document.getElementById(containerId).innerHTML = arr.map(item => 
+                        `<div class="chip" data-type="${type}" data-id="${item.id}" onclick="this.classList.toggle('selected')">
+                            ${item.icon} ${item.label}
+                        </div>`
+                    ).join('');
+                };
+                render(configOptions.types, 'f-types', 'type');
+                render(configOptions.weather, 'f-weather', 'weather');
+                render(configOptions.activities, 'f-activities', 'activity');
+                document.getElementById('f-dest').value = '';
+            },
+
+            handleFormSubmit(e) {
+                e.preventDefault();
+                const dest = document.getElementById('f-dest').value;
+                const date = document.getElementById('f-date').value;
+                const days = parseInt(document.getElementById('f-days').value);
+                const people = parseInt(document.getElementById('f-people').value);
+                const style = document.getElementById('f-style').value;
+                
+                const getSelected = (containerId) => Array.from(document.getElementById(containerId).querySelectorAll('.chip.selected')).map(el => el.getAttribute('data-id'));
+                
+                const tripData = {
+                    id: 'trip_' + Date.now(),
+                    dest, date, duration: days, travelers: people, style,
+                    types: getSelected('f-types'),
+                    weather: getSelected('f-weather'),
+                    activities: getSelected('f-activities'),
+                    items: [],
+                    status: 'active', // active or archived
+                    created: new Date().toISOString()
+                };
+
+                this.generateChecklist(tripData);
+                this.state.trips.unshift(tripData);
+                this.state.currentTripId = tripData.id;
+                this.state.activeTab = 'active'; // switch to active tab
+                this.saveState();
+                
+                this.navigate('view-checklist');
+                this.renderChecklist();
+            },
+
+            generateChecklist(trip) {
+                let items = [];
+                itemDB.forEach(dbItem => {
+                    if (dbItem.cond(trip)) {
+                        let q = dbItem.qty(trip);
+                        if(trip.style === 'minimal' && dbItem.priority === 'optional') q = 0;
+                        if(trip.style === 'extra' && dbItem.priority === 'essential' && dbItem.cat === 'clothes') q += 1;
+                        
+                        if(q > 0) {
+                            items.push({
+                                id: dbItem.id + '_' + Date.now() + Math.random().toString(36).substr(2, 5),
+                                name: dbItem.name,
+                                cat: dbItem.cat,
+                                priority: dbItem.priority,
+                                qty: q,
+                                packed: false
+                            });
+                        }
+                    }
+                });
+                trip.items = items;
+            },
+
+            /* DASHBOARD LOGIC */
+            switchTab(tab) {
+                this.state.activeTab = tab;
+                document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                document.getElementById('tab-'+tab).classList.add('active');
+                this.saveState();
+                this.renderDashboard();
+            },
+
+            calculateDaysRemaining(dateString) {
+                if(!dateString) return null;
+                const tripDate = new Date(dateString);
+                const today = new Date();
+                today.setHours(0,0,0,0); tripDate.setHours(0,0,0,0);
+                const diffTime = tripDate - today;
+                return Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+            },
+
+            renderDashboard() {
+                const container = document.getElementById('trips-container');
+                const filteredTrips = this.state.trips.filter(t => (t.status || 'active') === this.state.activeTab);
+
+                if (filteredTrips.length === 0) {
+                    container.innerHTML = `
+                        <div class="empty-state animate-up">
+                            <div class="empty-icon">${this.state.activeTab === 'archived' ? '📦' : '🎒✨'}</div>
+                            <h3 style="color:var(--text-main); margin-bottom:0.5rem;">${this.state.activeTab === 'archived' ? 'الأرشيف فارغ' : 'لا توجد رحلات حالية'}</h3>
+                            <p>${this.state.activeTab === 'archived' ? 'الرحلات المؤرشفة ستظهر هنا' : 'قم بإنشاء رحلتك الأولى لتبدأ التجهيز'}</p>
+                        </div>`;
+                    return;
+                }
+
+                container.innerHTML = filteredTrips.map(trip => {
+                    const total = trip.items.length;
+                    const packed = trip.items.filter(i => i.packed).length;
+                    const pct = total === 0 ? 0 : Math.round((packed / total) * 100);
+                    
+                    let dateBadge = '';
+                    const daysRem = this.calculateDaysRemaining(trip.date);
+                    if(trip.status === 'archived') {
+                        dateBadge = `<span class="trip-badge badge-archived">مؤرشفة</span>`;
+                    } else if (daysRem !== null) {
+                        if (daysRem > 0) dateBadge = `<span class="trip-badge badge-countdown">تبدأ بعد ${daysRem} يوم</span>`;
+                        else if (daysRem === 0) dateBadge = `<span class="trip-badge badge-active">اليوم!</span>`;
+                        else dateBadge = `<span class="trip-badge badge-archived">انتهت منذ ${Math.abs(daysRem)} يوم</span>`;
+                    }
+                    
+                    return `
+                        <div class="card trip-card" onclick="app.openTrip('${trip.id}')">
+                            <div class="trip-card-header">
+                                <div style="width:100%">
+                                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                                        <h3 class="trip-title">✈️ ${trip.dest}</h3>
+                                        ${dateBadge}
+                                    </div>
+                                    <div class="trip-meta" style="margin-top:0.5rem;">
+                                        <span>📅 ${trip.date || 'غير محدد'}</span>
+                                        <span style="color:var(--surface-border)">|</span>
+                                        <span>⏳ ${trip.duration} أيام</span>
+                                        <span style="color:var(--surface-border)">|</span>
+                                        <span>👥 ${trip.travelers} أفراد</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="progress-container">
+                                <div class="progress-text">
+                                    <span>${packed} / ${total} تم تجهيزه</span>
+                                    <span style="color: ${pct === 100 ? 'var(--success-color)' : 'var(--primary-color)'}">${pct}%</span>
+                                </div>
+                                <div class="progress-bar-bg">
+                                    <div class="progress-bar-fill" style="width: ${pct}%; background: ${pct === 100 ? 'var(--success-color)' : 'var(--primary-gradient)'}"></div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            },
+
+            /* CHECKLIST LOGIC */
+            openTrip(id) {
+                this.state.currentTripId = id;
+                this.state.activeFilter = 'all';
+                this.state.searchQuery = '';
+                document.getElementById('cl-search').value = '';
+                this.updateFilterChips();
+                this.navigate('view-checklist');
+                this.renderChecklist();
+            },
+
+            renderChecklist() {
+                const trip = this.state.trips.find(t => t.id === this.state.currentTripId);
+                if(!trip) return this.navigate('view-dashboard');
+
+                document.getElementById('cl-title').innerText = `✈️ ${trip.dest}`;
+                
+                let dateBadge = '';
+                const daysRem = this.calculateDaysRemaining(trip.date);
+                if(trip.status === 'archived') dateBadge = `<span class="trip-badge badge-archived">رحلة مؤرشفة</span>`;
+                else if (daysRem !== null) {
+                    if (daysRem > 0) dateBadge = `<span class="trip-badge badge-countdown">تبدأ بعد ${daysRem} أيام</span>`;
+                    else if (daysRem === 0) dateBadge = `<span class="trip-badge badge-active">السفر اليوم!</span>`;
+                    else dateBadge = `<span class="trip-badge badge-archived">منتهية</span>`;
+                }
+
+                document.getElementById('cl-meta').innerHTML = `
+                    <span>📅 ${trip.date}</span>
+                    <span style="color:var(--surface-border)">|</span>
+                    <span>⏳ ${trip.duration} أيام</span>
+                    <span style="color:var(--surface-border)">|</span>
+                    ${dateBadge}
+                `;
+
+                // Update Trip Actions Modal Button Text
+                const archBtn = document.getElementById('btn-toggle-archive');
+                if(trip.status === 'archived') {
+                    archBtn.innerHTML = `<svg class="svg-icon" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg> استعادة من الأرشيف`;
+                } else {
+                    archBtn.innerHTML = `<svg class="svg-icon" viewBox="0 0 24 24"><polyline points="21 8 21 21 3 21 3 8"></polyline><rect x="1" y="3" width="22" height="5"></rect><line x1="10" y1="12" x2="14" y2="12"></line></svg> أرشفة الرحلة`;
+                }
+
+                this.updateProgress(trip);
+                
+                let filteredItems = trip.items.filter(item => {
+                    const matchSearch = item.name.includes(this.state.searchQuery);
+                    const matchFilter = 
+                        this.state.activeFilter === 'all' ? true :
+                        this.state.activeFilter === 'packed' ? item.packed :
+                        this.state.activeFilter === 'pending' ? !item.packed :
+                        this.state.activeFilter === 'essential' ? item.priority === 'essential' : true;
+                    return matchSearch && matchFilter;
+                });
+
+                const grouped = {};
+                configOptions.categories.forEach(c => grouped[c.id] = []);
+                filteredItems.forEach(item => {
+                    if(!grouped[item.cat]) grouped[item.cat] = [];
+                    grouped[item.cat].push(item);
+                });
+
+                const container = document.getElementById('checklist-container');
+                container.innerHTML = configOptions.categories.map(cat => {
+                    const items = grouped[cat.id];
+                    if(!items || items.length === 0) return '';
+                    
+                    const packedCount = items.filter(i => i.packed).length;
+                    const isExpanded = this.state.searchQuery || this.state.activeFilter !== 'all' || packedCount < items.length ? 'expanded' : '';
+
+                    return `
+                        <div class="category-card ${isExpanded}">
+                            <div class="category-header">
+                                <div class="category-title">
+                                    ${cat.label}
+                                    <span class="category-count">${packedCount}/${items.length}</span>
+                                </div>
+                                <span class="toggle-icon"><svg class="svg-icon" style="width:18px;height:18px" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"></polyline></svg></span>
+                            </div>
+                            <div class="category-content">
+                                ${items.map(item => this.renderItemRow(item)).join('')}
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            },
+
+            renderItemRow(item) {
+                return `
+                    <div class="item-row ${item.packed ? 'packed' : ''}">
+                        <div class="checkbox-wrapper">
+                            <input type="checkbox" class="item-checkbox" ${item.packed ? 'checked' : ''} onchange="app.toggleItem('${item.id}', this.checked)">
+                            <div class="checkbox-custom"></div>
+                        </div>
+                        <div class="item-details" onclick="this.previousElementSibling.querySelector('input').click()">
+                            <span class="item-name">${item.name}</span>
+                            <div class="item-meta">
+                                <span class="priority-dot priority-${item.priority}"></span>
+                                <span>الكمية: <b style="color:var(--text-main)">${item.qty}</b></span>
+                            </div>
+                        </div>
+                        <div>
+                            <button class="btn-icon" style="width:32px;height:32px; border:none; background:transparent;" onclick="app.deleteItem('${item.id}')">
+                                <svg class="svg-icon" style="width:16px;height:16px; stroke:var(--danger-color)" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            },
+
+            toggleItem(itemId, isPacked) {
+                const trip = this.state.trips.find(t => t.id === this.state.currentTripId);
+                const item = trip.items.find(i => i.id === itemId);
+                if(item) {
+                    item.packed = isPacked;
+                    this.saveState();
+                    setTimeout(() => this.renderChecklist(), 250);
+                }
+            },
+            deleteItem(itemId) {
+                const trip = this.state.trips.find(t => t.id === this.state.currentTripId);
+                trip.items = trip.items.filter(i => i.id !== itemId);
+                this.saveState();
+                this.renderChecklist();
+            },
+            updateProgress(trip) {
+                const total = trip.items.length;
+                const packed = trip.items.filter(i => i.packed).length;
+                const pct = total === 0 ? 0 : Math.round((packed / total) * 100);
+                
+                document.getElementById('cl-progress-text').innerText = `${packed} / ${total} تم تجهيزه`;
+                document.getElementById('cl-progress-pct').innerText = `${pct}%`;
+                const bar = document.getElementById('cl-progress-bar');
+                bar.style.width = `${pct}%`;
+                
+                if (pct === 100 && total > 0) {
+                    bar.style.background = 'var(--success-color)';
+                    document.getElementById('cl-progress-pct').style.color = 'var(--success-color)';
+                } else {
+                    bar.style.background = 'var(--primary-gradient)';
+                    document.getElementById('cl-progress-pct').style.color = 'var(--primary-color)';
+                }
+            },
+
+            /* SEARCH & FILTERS */
+            filterList() { this.state.searchQuery = document.getElementById('cl-search').value; this.renderChecklist(); },
+            setFilter(f) { this.state.activeFilter = f; this.updateFilterChips(); this.renderChecklist(); },
+            updateFilterChips() {
+                document.querySelectorAll('#cl-filters .chip').forEach(el => {
+                    el.classList.toggle('selected', el.getAttribute('data-filter') === this.state.activeFilter);
+                });
+            },
+
+            /* CUSTOM ITEMS */
+            showAddItemModal() {
+                document.getElementById('custom-item-cat').innerHTML = configOptions.categories.map(c => `<option value="${c.id}">${c.label}</option>`).join('');
+                document.getElementById('custom-item-name').value = '';
+                document.getElementById('custom-item-qty').value = 1;
+                document.getElementById('modal-add').classList.add('active');
+            },
+            addCustomItem() {
+                const name = document.getElementById('custom-item-name').value.trim();
+                const cat = document.getElementById('custom-item-cat').value;
+                const qty = parseInt(document.getElementById('custom-item-qty').value) || 1;
+                if(!name) return;
+                
+                const trip = this.state.trips.find(t => t.id === this.state.currentTripId);
+                trip.items.unshift({ id: 'cust_' + Date.now(), name, cat, priority: 'optional', qty, packed: false });
+                this.saveState();
+                document.getElementById('modal-add').classList.remove('active');
+                this.renderChecklist();
+            },
+
+            /* TRIP ACTIONS (PRO) */
+            openTripActions() {
+                document.getElementById('sheet-trip-actions').classList.add('active');
+            },
+            closeTripActions() {
+                document.getElementById('sheet-trip-actions').classList.remove('active');
+            },
+            
+            toggleArchive() {
+                const trip = this.state.trips.find(t => t.id === this.state.currentTripId);
+                trip.status = trip.status === 'archived' ? 'active' : 'archived';
+                this.saveState();
+                this.closeTripActions();
+                this.renderChecklist();
+            },
+
+            duplicateTrip() {
+                const trip = this.state.trips.find(t => t.id === this.state.currentTripId);
+                const newTrip = JSON.parse(JSON.stringify(trip)); // deep copy
+                newTrip.id = 'trip_' + Date.now();
+                newTrip.dest = newTrip.dest + ' (نسخة)';
+                newTrip.status = 'active'; // force active
+                newTrip.date = ''; // reset date
+                newTrip.created = new Date().toISOString();
+                // Reset packed status
+                newTrip.items.forEach(i => i.packed = false);
+                
+                this.state.trips.unshift(newTrip);
+                this.saveState();
+                this.closeTripActions();
+                alert('تم استنساخ الرحلة بنجاح كقالب جديد!');
+                this.openTrip(newTrip.id);
+            },
+
+            resetTrip() {
+                if(confirm('هل أنت متأكد من تفريغ الشنطة بالكامل وإعادة كل العناصر كغير مكتملة؟')) {
+                    const trip = this.state.trips.find(t => t.id === this.state.currentTripId);
+                    trip.items.forEach(i => i.packed = false);
+                    this.saveState();
+                    this.closeTripActions();
+                    this.renderChecklist();
+                }
+            },
+
+            deleteCurrentTrip() {
+                if(confirm('هل أنت متأكد من حذف هذه الرحلة نهائياً؟')) {
+                    this.state.trips = this.state.trips.filter(t => t.id !== this.state.currentTripId);
+                    this.saveState();
+                    this.closeTripActions();
+                    this.navigate('view-dashboard');
+                }
+            },
+
+            shareList() {
+                const trip = this.state.trips.find(t => t.id === this.state.currentTripId);
+                let text = `✈️ قائمة تجهيز رحلتي إلى ${trip.dest}\n📅 المدة: ${trip.duration} أيام\n\n`;
+                trip.items.forEach(i => { text += (i.packed ? "✅ " : "⬜ ") + i.name + ` (x${i.qty})\n`; });
+
+                if (navigator.share) navigator.share({ title: 'Matensash Pro', text: text }).catch(console.error);
+                else { navigator.clipboard.writeText(text); alert("تم نسخ القائمة للحافظة بنجاح!"); }
+                this.closeTripActions();
+            },
+
+            clearAllData() {
+                if(confirm("تحذير: سيتم مسح جميع البيانات والرحلات! هل أنت متأكد؟")) {
+                    localStorage.removeItem('matensash_pro_data');
+                    location.reload();
+                }
+            }
+        };
+
+        window.addEventListener('DOMContentLoaded', () => app.init());
+    </script>
+</body>
+</html>
